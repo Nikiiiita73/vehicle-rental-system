@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — DriveEase</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/admin.js" defer></script>
+</head>
+<body data-page="admin">
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">🚗</span>
+        <span>Drive<span class="brand-accent">Ease</span></span>
+      </a>
+
+      <button type="button" class="icon-btn nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        ☰
+      </button>
+
+      <nav class="nav-menu" id="nav-menu" aria-label="Main navigation">
+        <ul class="nav-links">
+          <li><a href="index.html" class="nav-link" data-nav="home">Home</a></li>
+          <li><a href="vehicles.html" class="nav-link" data-nav="vehicles">Vehicles</a></li>
+          <li><a href="booking.html" class="nav-link" data-nav="booking">Book Now</a></li>
+          <li><a href="my-bookings.html" class="nav-link" data-nav="my-bookings" id="nav-my-bookings">My Bookings</a></li>
+          <li><a href="admin.html" class="nav-link" data-nav="admin" id="nav-admin">Admin</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark/light theme">
+          🌙
+        </button>
+        <div id="nav-auth-area">
+          <a href="login.html" class="btn btn-primary btn-sm">Sign In</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-header">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h1 class="page-title">Admin Dashboard</h1>
+        <p class="page-subtitle">Manage fleet inventory, monitor bookings, and track revenue.</p>
+      </div>
+      <button type="button" class="btn btn-primary" id="open-add-vehicle-btn">+ Add Vehicle</button>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <!-- Stats Cards -->
+      <section class="stats-grid" aria-label="Dashboard statistics">
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Total Vehicles</div>
+            <div class="stat-value" id="stat-total-vehicles">0</div>
+            <div class="stat-sub" id="stat-available-vehicles">0 available</div>
+          </div>
+          <div class="stat-icon">🚘</div>
+        </div>
+
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Total Bookings</div>
+            <div class="stat-value" id="stat-total-bookings">0</div>
+            <div class="stat-sub" id="stat-completed-bookings">0 completed</div>
+          </div>
+          <div class="stat-icon">📅</div>
+        </div>
+
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-value" id="stat-total-revenue">₹0</div>
+            <div class="stat-sub">Excludes cancelled</div>
+          </div>
+          <div class="stat-icon">💰</div>
+        </div>
+
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Active Rentals</div>
+            <div class="stat-value" id="stat-active-rentals">0</div>
+            <div class="stat-sub">Confirmed reservations</div>
+          </div>
+          <div class="stat-icon">⚡</div>
+        </div>
+      </section>
+
+      <div class="admin-panel-grid">
+        <!-- Bookings Chart -->
+        <section class="card chart-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <div>
+              <h2 style="font-size: 1.18rem; font-weight: 700;">Bookings by Vehicle Category</h2>
+              <p class="section-subtitle">Distribution of all non-cancelled bookings and fleet count per type.</p>
+            </div>
+            <div style="display: flex; gap: 1rem; font-size: 0.82rem; font-weight: 600;">
+              <span style="color: var(--primary);">■ Bookings</span>
+              <span style="color: var(--accent);">■ Fleet Vehicles</span>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="bookings-chart" class="chart-canvas" aria-label="Bookings by vehicle type chart"></canvas>
+          </div>
+        </section>
+
+        <!-- Fleet Management -->
+        <section class="card">
+          <div class="card-body">
+            <div class="section-header" style="margin-bottom: 1rem;">
+              <div>
+                <h2 style="font-size: 1.18rem; font-weight: 700;">Fleet Management</h2>
+                <p class="section-subtitle">Add, edit, toggle availability, or remove vehicles.</p>
+              </div>
+              <input type="search" id="admin-vehicle-search" class="form-control" style="max-width: 260px;" placeholder="Filter fleet...">
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Vehicle</th>
+                    <th>Type</th>
+                    <th>Rate / Day</th>
+                    <th>Specs</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-vehicles-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bookings Management -->
+        <section class="card">
+          <div class="card-body">
+            <div class="section-header" style="margin-bottom: 1rem;">
+              <div>
+                <h2 style="font-size: 1.18rem; font-weight: 700;">All Customer Bookings</h2>
+                <p class="section-subtitle">Review trip details and update booking status.</p>
+              </div>
+              <select id="admin-booking-filter" class="form-control" style="max-width: 190px;">
+                <option value="All">All Statuses</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Booking ID</th>
+                    <th>Customer</th>
+                    <th>Vehicle</th>
+                    <th>Dates</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-bookings-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add/Edit Vehicle Modal -->
+  <div class="modal-backdrop hidden" id="vehicle-modal" role="dialog" aria-modal="true" aria-labelledby="vehicle-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="vehicle-modal-title">Add New Vehicle</h3>
+        <button type="button" class="modal-close" id="close-vehicle-modal" aria-label="Close">✕</button>
+      </div>
+
+      <form id="vehicle-form" novalidate>
+        <input type="hidden" id="vf-id">
+        <div class="form-group">
+          <label for="vf-name" class="form-label">Vehicle Name</label>
+          <input type="text" id="vf-name" class="form-control" placeholder="e.g. Hyundai Creta SX" required>
+          <span class="form-error" id="vf-name-error"></span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="vf-type" class="form-label">Type</label>
+            <select id="vf-type" class="form-control" required>
+              <option value="Car">Car</option>
+              <option value="SUV">SUV</option>
+              <option value="Bike">Bike</option>
+              <option value="Scooter">Scooter</option>
+              <option value="Van">Van</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="vf-price" class="form-label">Price / Day (₹)</label>
+            <input type="number" id="vf-price" class="form-control" min="100" step="50" placeholder="2500" required>
+            <span class="form-error" id="vf-price-error"></span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="vf-seats" class="form-label">Seats</label>
+            <input type="number" id="vf-seats" class="form-control" min="1" max="15" placeholder="5" required>
+            <span class="form-error" id="vf-seats-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="vf-fuel" class="form-label">Fuel Type</label>
+            <select id="vf-fuel" class="form-control" required>
+              <option value="Petrol">Petrol</option>
+              <option value="Diesel">Diesel</option>
+              <option value="Electric">Electric</option>
+              <option value="Hybrid">Hybrid</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="vf-transmission" class="form-label">Transmission</label>
+            <select id="vf-transmission" class="form-control" required>
+              <option value="Automatic">Automatic</option>
+              <option value="Manual">Manual</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="vf-color" class="form-label">Accent Color</label>
+            <input type="color" id="vf-color" class="form-control" value="#2563eb" style="height: 42px; padding: 0.25rem;">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="vf-description" class="form-label">Description</label>
+          <textarea id="vf-description" class="form-control" rows="2" placeholder="Comfortable ride with AC and Bluetooth audio." required></textarea>
+          <span class="form-error" id="vf-description-error"></span>
+        </div>
+
+        <label class="checkbox-label" style="margin-top: 0.5rem;">
+          <input type="checkbox" id="vf-available" checked>
+          <span>Available for immediate booking</span>
+        </label>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancel-vehicle-modal-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="save-vehicle-btn">Save Vehicle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Vehicle Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="delete-modal-title">Delete Vehicle</h3>
+        <button type="button" class="modal-close" id="close-delete-modal" aria-label="Close">✕</button>
+      </div>
+      <p id="delete-modal-text">Are you sure you want to remove this vehicle from the fleet?</p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancel-delete-btn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-delete-btn">Delete Vehicle</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom" style="margin-top: 0; border-top: none; padding-top: 0;">
+        <span>© 2026 DriveEase Vehicle Rental System.</span>
+        <span><a href="index.html">Home</a> • <a href="vehicles.html">View Public Fleet</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+</body>
+</html>

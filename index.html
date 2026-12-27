@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DriveEase — Vehicle Rental System</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/vehicles.js" defer></script>
+</head>
+<body data-page="home">
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">🚗</span>
+        <span>Drive<span class="brand-accent">Ease</span></span>
+      </a>
+
+      <button type="button" class="icon-btn nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        ☰
+      </button>
+
+      <nav class="nav-menu" id="nav-menu" aria-label="Main navigation">
+        <ul class="nav-links">
+          <li><a href="index.html" class="nav-link" data-nav="home">Home</a></li>
+          <li><a href="vehicles.html" class="nav-link" data-nav="vehicles">Vehicles</a></li>
+          <li><a href="booking.html" class="nav-link" data-nav="booking">Book Now</a></li>
+          <li><a href="my-bookings.html" class="nav-link" data-nav="my-bookings" id="nav-my-bookings">My Bookings</a></li>
+          <li><a href="admin.html" class="nav-link hidden" data-nav="admin" id="nav-admin">Admin</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark/light theme">
+          🌙
+        </button>
+        <div id="nav-auth-area">
+          <a href="login.html" class="btn btn-primary btn-sm">Sign In</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-badge">⚡ Instant Online Booking • Zero Hidden Fees</span>
+          <h1 class="hero-title">Find the perfect ride for every journey.</h1>
+          <p class="hero-subtitle">
+            Browse cars, SUVs, bikes, scooters, and vans with transparent daily rates,
+            instant availability checks, and flexible cancellations.
+          </p>
+
+          <form id="hero-search-form" class="hero-search-card" novalidate>
+            <div class="form-group">
+              <label for="hero-search-query" class="form-label">Search Vehicle</label>
+              <input type="text" id="hero-search-query" class="form-control" placeholder="e.g. Honda, Creta, Scooter...">
+            </div>
+            <div class="form-group">
+              <label for="hero-search-type" class="form-label">Vehicle Type</label>
+              <select id="hero-search-type" class="form-control">
+                <option value="All">All Types</option>
+                <option value="Car">Car</option>
+                <option value="SUV">SUV</option>
+                <option value="Bike">Bike</option>
+                <option value="Scooter">Scooter</option>
+                <option value="Van">Van</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">Search Rides</button>
+          </form>
+
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <div class="hero-stat-value" id="hero-total-vehicles">14+</div>
+              <div class="hero-stat-label">Verified Vehicles</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-value">SAVE10</div>
+              <div class="hero-stat-label">10% Promo Coupon</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-value">24/7</div>
+              <div class="hero-stat-label">Instant Confirmation</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="hero-visual">
+          <h3>Why Ride With DriveEase?</h3>
+          <p class="section-subtitle">Built for quick weekend getaways and daily commutes alike.</p>
+          <div class="hero-visual-highlights">
+            <div class="highlight-item">
+              <span>🛡️</span>
+              <div><strong>Overlap Protection</strong><br><small>Real-time conflict checks block double bookings.</small></div>
+            </div>
+            <div class="highlight-item">
+              <span>🧾</span>
+              <div><strong>Transparent GST &amp; Receipts</strong><br><small>Itemized 18% GST calculation &amp; printable invoices.</small></div>
+            </div>
+            <div class="highlight-item">
+              <span>🏷️</span>
+              <div><strong>Promo Discounts</strong><br><small>Apply <code>SAVE10</code> or <code>FIRST20</code> at checkout.</small></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Browse by Category -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Browse by Category</h2>
+            <p class="section-subtitle">Pick a vehicle class tailored to your trip.</p>
+          </div>
+          <a href="vehicles.html" class="btn btn-outline btn-sm">View Full Fleet →</a>
+        </div>
+        <div class="category-grid" id="category-grid"></div>
+      </div>
+    </section>
+
+    <!-- Featured Vehicles -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Featured Vehicles</h2>
+            <p class="section-subtitle">Top-rated available rides ready for pickup today.</p>
+          </div>
+          <a href="vehicles.html" class="btn btn-primary btn-sm">Browse All Vehicles</a>
+        </div>
+        <div class="vehicles-grid" id="featured-vehicles-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="brand">
+            <span class="brand-icon" aria-hidden="true">🚗</span>
+            <span>Drive<span class="brand-accent">Ease</span></span>
+          </a>
+          <p class="section-subtitle" style="margin-top: 0.65rem;">
+            Modern self-drive vehicle rental platform powered by pure HTML, CSS, and Vanilla JavaScript.
+          </p>
+        </div>
+        <div>
+          <h4 class="footer-title">Explore</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="vehicles.html">Browse Fleet</a></li>
+            <li><a href="booking.html">Book a Vehicle</a></li>
+            <li><a href="my-bookings.html">My Bookings</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-title">Account &amp; Admin</h4>
+          <ul class="footer-links">
+            <li><a href="login.html">Sign In / Register</a></li>
+            <li><a href="admin.html">Admin Dashboard</a></li>
+            <li><span>Coupons: SAVE10, FIRST20</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 DriveEase Vehicle Rental System.</span>
+        <span>Powered by Ruby + SQLite REST API &amp; Vanilla JavaScript.</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+</body>
+</html>

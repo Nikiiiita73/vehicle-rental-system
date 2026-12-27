@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Bookings — DriveEase</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/booking.js" defer></script>
+</head>
+<body data-page="my-bookings">
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">🚗</span>
+        <span>Drive<span class="brand-accent">Ease</span></span>
+      </a>
+
+      <button type="button" class="icon-btn nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        ☰
+      </button>
+
+      <nav class="nav-menu" id="nav-menu" aria-label="Main navigation">
+        <ul class="nav-links">
+          <li><a href="index.html" class="nav-link" data-nav="home">Home</a></li>
+          <li><a href="vehicles.html" class="nav-link" data-nav="vehicles">Vehicles</a></li>
+          <li><a href="booking.html" class="nav-link" data-nav="booking">Book Now</a></li>
+          <li><a href="my-bookings.html" class="nav-link" data-nav="my-bookings" id="nav-my-bookings">My Bookings</a></li>
+          <li><a href="admin.html" class="nav-link hidden" data-nav="admin" id="nav-admin">Admin</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark/light theme">
+          🌙
+        </button>
+        <div id="nav-auth-area">
+          <a href="login.html" class="btn btn-primary btn-sm">Sign In</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-header">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h1 class="page-title">My Bookings</h1>
+        <p class="page-subtitle">Track reservations, view printable receipts, or cancel upcoming trips.</p>
+      </div>
+      <a href="vehicles.html" class="btn btn-primary">+ New Booking</a>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <div class="tabs" id="booking-status-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-status="All">All</button>
+        <button type="button" class="tab-btn" data-status="Confirmed">Confirmed</button>
+        <button type="button" class="tab-btn" data-status="Completed">Completed</button>
+        <button type="button" class="tab-btn" data-status="Cancelled">Cancelled</button>
+      </div>
+
+      <div class="bookings-list" id="my-bookings-list"></div>
+    </div>
+  </main>
+
+  <!-- Cancel Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="cancel-modal" role="dialog" aria-modal="true" aria-labelledby="cancel-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="cancel-modal-title">Cancel Booking</h3>
+        <button type="button" class="modal-close" id="close-cancel-modal" aria-label="Close">✕</button>
+      </div>
+      <p id="cancel-modal-text">Are you sure you want to cancel this booking?</p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="keep-booking-btn">Keep Booking</button>
+        <button type="button" class="btn btn-danger" id="confirm-cancel-btn">Yes, Cancel Booking</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable Receipt Modal -->
+  <div class="modal-backdrop hidden" id="receipt-modal" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
+    <div class="modal">
+      <div class="modal-header no-print">
+        <h3 class="modal-title" id="receipt-modal-title">Booking Receipt</h3>
+        <button type="button" class="modal-close" id="close-receipt-modal" aria-label="Close">✕</button>
+      </div>
+      <div id="receipt-modal-body"></div>
+      <div class="modal-footer no-print">
+        <button type="button" class="btn btn-secondary" id="close-receipt-footer-btn">Close</button>
+        <button type="button" class="btn btn-primary" id="print-receipt-btn">🖨️ Print Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom" style="margin-top: 0; border-top: none; padding-top: 0;">
+        <span>© 2026 DriveEase Vehicle Rental System.</span>
+        <span><a href="index.html">Home</a> • <a href="vehicles.html">Browse Fleet</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+</body>
+</html>
