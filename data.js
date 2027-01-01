@@ -250,9 +250,10 @@ function mockApiRequest(path, options = {}) {
     const start = new Date(body.startDate || body.pickupDate || Date.now());
     const end = new Date(body.endDate || body.returnDate || start);
     const days = Math.max(1, Math.round((end - start) / 86400000));
-    const ratePerDay = Number(v?.pricePerDay || v?.rate || v?.dailyRate || 0);
+    const ratePerDay = Number(v?.pricePerDay || v?.dailyRate || v?.rate || v?.price || body.ratePerDay || 4800);
     const subtotal = ratePerDay * days;
-    const discountAmount = body.coupon === "SAVE10" || body.couponCode === "SAVE10" ? Math.round(subtotal * 0.1) : 0;
+    const cCode = (body.couponCode || body.coupon || "").toUpperCase();
+    const discountAmount = cCode === "SAVE10" ? Math.round(subtotal * 0.1) : cCode === "FIRST20" ? Math.round(subtotal * 0.2) : 0;
     const gstAmount = Math.round((subtotal - discountAmount) * 0.18);
     const computedTotal = subtotal - discountAmount + gstAmount;
     const totalAmount = Number(body.totalPrice || body.totalAmount || body.total || body.amount || computedTotal);
