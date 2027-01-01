@@ -250,26 +250,32 @@ function mockApiRequest(path, options = {}) {
     const start = new Date(body.startDate || body.pickupDate || Date.now());
     const end = new Date(body.endDate || body.returnDate || start);
     const days = Math.max(1, Math.round((end - start) / 86400000));
-    const rate = Number(v?.pricePerDay || v?.rate || v?.dailyRate || 0);
-    const subtotal = rate * days;
-    const discount = body.coupon === "SAVE10" ? subtotal * 0.1 : 0;
-    const tax = (subtotal - discount) * 0.18;
-    const computedTotal = Math.round(subtotal - discount + tax);
-    const totalAmount = Number(body.totalAmount || body.total || body.amount || computedTotal);
+    const ratePerDay = Number(v?.pricePerDay || v?.rate || v?.dailyRate || 0);
+    const subtotal = ratePerDay * days;
+    const discountAmount = body.coupon === "SAVE10" || body.couponCode === "SAVE10" ? Math.round(subtotal * 0.1) : 0;
+    const gstAmount = Math.round((subtotal - discountAmount) * 0.18);
+    const computedTotal = subtotal - discountAmount + gstAmount;
+    const totalAmount = Number(body.totalPrice || body.totalAmount || body.total || body.amount || computedTotal);
     const newBooking = {
       id: "VRS-2027-" + Math.floor(1000 + Math.random() * 9000),
       status: "Confirmed",
       createdAt: new Date().toISOString(),
       ...body,
       vehicleName: body.vehicleName || v?.name,
+      days,
+      totalDays: days,
+      ratePerDay,
+      subtotal,
+      discountAmount,
+      gstAmount,
+      tax: gstAmount,
+      totalPrice: totalAmount,
       totalAmount,
       total: totalAmount,
-      amount: totalAmount,
-      subtotal,
-      tax
+      amount: totalAmount
     };
     bookings.unshift(newBooking);
-    localStorage.setItem("vrs_bookings", JSON.stringify(bookings));
+    localStorage.setItem("de_mock_bookings", JSON.stringify(bookings));
     return { booking: newBooking, data: newBooking, ...newBooking };
   }
   if (p.includes("/bookings/") && (method === "POST" || method === "PUT" || method === "PATCH" || method === "DELETE")) {
