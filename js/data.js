@@ -258,32 +258,35 @@ function mockApiRequest(path, options = {}) {
   }
   if (p.includes("/admin/stats")) {
     const nonCancelled = bookings.filter(b => b.status !== "Cancelled");
-    const rev = nonCancelled.reduce((s, b) => s + (Number(b.totalAmount)||0), 0);
+    const rev = nonCancelled.reduce((s, b) => s + (Number(b.totalAmount) || 0), 0);
     const availableVehicles = vehicles.filter(v => v.available !== false).length;
     const completedBookings = bookings.filter(b => b.status === "Completed").length;
     const activeRentals = bookings.filter(b => b.status === "Confirmed").length;
     const types = [...new Set(vehicles.map(v => v.type))];
-    const byCategory = types.map(type => {
+    const categoryBreakdown = types.map(type => {
       const fleetCount = vehicles.filter(v => v.type === type).length;
       const vIds = new Set(vehicles.filter(v => v.type === type).map(v => v.id));
       const bookingCount = nonCancelled.filter(b => vIds.has(b.vehicleId)).length;
-      return { type, category: type, fleetCount, vehicles: fleetCount, fleet: fleetCount, bookingCount, bookings: bookingCount, count: bookingCount };
+      return {
+        type,
+        category: type,
+        label: type,
+        fleetCount,
+        fleet: fleetCount,
+        vehicles: fleetCount,
+        bookingCount,
+        bookings: bookingCount,
+        count: bookingCount
+      };
     });
-    const categoryStats = {};
-    byCategory.forEach(c => { categoryStats[c.type] = c; });
     return {
       totalVehicles: vehicles.length,
       availableVehicles,
-      available: availableVehicles,
       totalBookings: bookings.length,
       completedBookings,
-      completed: completedBookings,
       totalRevenue: rev,
       activeRentals,
-      byCategory,
-      categoryStats,
-      distribution: byCategory,
-      categories: byCategory
+      categoryBreakdown
     };
   }
   return { ok: true };
