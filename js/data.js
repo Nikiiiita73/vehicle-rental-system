@@ -1,1 +1,1 @@
-pbcopy < js/data.js
+< js/data.js
