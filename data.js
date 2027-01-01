@@ -215,8 +215,8 @@ function mockApiRequest(path, options = {}) {
     { id: "v8", name: "Toyota Innova Crysta", type: "Van", seats: 7, fuel: "Diesel", gear: "Automatic", pricePerDay: 3600, available: true, rating: 4.9, description: "Spacious family MPV for comfortable group travel." }
   ];
   const seedBookings = [
-    { id: "VRS-2026-1002", userId: "u-alex", vehicleId: "v4", vehicleName: "Hyundai Creta SX", pickupDate: "2027-01-15", returnDate: "2027-01-18", days: 3, pickupLocation: "International Airport Terminal 2", totalAmount: 9877, coupon: "SAVE10", status: "Confirmed" },
-    { id: "VRS-2026-1001", userId: "u-alex", vehicleId: "v5", vehicleName: "Maruti Swift VXi", pickupDate: "2026-12-22", returnDate: "2026-12-25", days: 3, pickupLocation: "Downtown Hub — Main St", totalAmount: 5310, status: "Completed" }
+    { id: "VRS-2026-1002", userId: "u-alex", vehicleId: "v4", vehicleName: "Hyundai Creta SX", pickupDate: "2027-01-15", returnDate: "2027-01-18", days: 3, pickupLocation: "International Airport Terminal 2", totalAmount: 9877, totalPrice: 9877, price: 9877, coupon: "SAVE10", status: "Confirmed" },
+    { id: "VRS-2026-1001", userId: "u-alex", vehicleId: "v5", vehicleName: "Maruti Swift VXi", pickupDate: "2026-12-22", returnDate: "2026-12-25", days: 3, pickupLocation: "Downtown Hub — Main St", totalAmount: 5310, totalPrice: 5310, price: 5310, status: "Completed" }
   ];
   const load = (k, def) => { try { const v = localStorage.getItem(k); if (v) return JSON.parse(v); } catch(e){} localStorage.setItem(k, JSON.stringify(def)); return def; };
   const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
