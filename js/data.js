@@ -215,8 +215,8 @@ function mockApiRequest(path, options = {}) {
     { id: "v8", name: "Toyota Innova Crysta", type: "Van", seats: 7, fuel: "Diesel", gear: "Automatic", pricePerDay: 3600, available: true, rating: 4.9, description: "Spacious family MPV for comfortable group travel." }
   ];
   const seedBookings = [
-    { id: "VRS-2026-1002", userId: "u-alex", vehicleId: "v4", vehicleName: "Hyundai Creta SX", pickupDate: "2027-01-15", returnDate: "2027-01-18", days: 3, pickupLocation: "International Airport Terminal 2", totalAmount: 9877, coupon: "SAVE10", status: "Confirmed" },
-    { id: "VRS-2026-1001", userId: "u-alex", vehicleId: "v5", vehicleName: "Maruti Swift VXi", pickupDate: "2026-12-22", returnDate: "2026-12-25", days: 3, pickupLocation: "Downtown Hub — Main St", totalAmount: 5310, status: "Completed" }
+    { id: "VRS-2026-1002", userId: "u-alex", vehicleId: "v4", vehicleName: "Hyundai Creta SX", pickupDate: "2027-01-15", returnDate: "2027-01-18", days: 3, pickupLocation: "International Airport Terminal 2", totalAmount: 9877, totalPrice: 9877, price: 9877, coupon: "SAVE10", status: "Confirmed" },
+    { id: "VRS-2026-1001", userId: "u-alex", vehicleId: "v5", vehicleName: "Maruti Swift VXi", pickupDate: "2026-12-22", returnDate: "2026-12-25", days: 3, pickupLocation: "Downtown Hub — Main St", totalAmount: 5310, totalPrice: 5310, price: 5310, status: "Completed" }
   ];
   const load = (k, def) => { try { const v = localStorage.getItem(k); if (v) return JSON.parse(v); } catch(e){} localStorage.setItem(k, JSON.stringify(def)); return def; };
   const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -247,8 +247,36 @@ function mockApiRequest(path, options = {}) {
   if (p === "/api/bookings" && method === "GET") return { bookings, items: bookings, data: bookings, count: bookings.length };
   if (p === "/api/bookings" && method === "POST") {
     const v = vehicles.find(x => x.id === body.vehicleId) || vehicles[0];
-    const b = { id: "VRS-2027-" + Math.floor(1000 + Math.random()*9000), userId: (DataStore.getSession()||{}).userId || "u-alex", vehicleName: v ? v.name : "Vehicle", status: "Confirmed", ...body };
-    bookings.unshift(b); save(K_B, bookings); return { booking: b, ...b };
+    const start = new Date(body.startDate || body.pickupDate || Date.now());
+    const end = new Date(body.endDate || body.returnDate || start);
+    const days = Math.max(1, Math.round((end - start) / 86400000));
+    const ratePerDay = Number(v?.pricePerDay || v?.rate || v?.dailyRate || 0);
+    const subtotal = ratePerDay * days;
+    const discountAmount = body.coupon === "SAVE10" || body.couponCode === "SAVE10" ? Math.round(subtotal * 0.1) : 0;
+    const gstAmount = Math.round((subtotal - discountAmount) * 0.18);
+    const computedTotal = subtotal - discountAmount + gstAmount;
+    const totalAmount = Number(body.totalPrice || body.totalAmount || body.total || body.amount || computedTotal);
+    const newBooking = {
+      id: "VRS-2027-" + Math.floor(1000 + Math.random() * 9000),
+      status: "Confirmed",
+      createdAt: new Date().toISOString(),
+      ...body,
+      vehicleName: body.vehicleName || v?.name,
+      days,
+      totalDays: days,
+      ratePerDay,
+      subtotal,
+      discountAmount,
+      gstAmount,
+      tax: gstAmount,
+      totalPrice: totalAmount,
+      totalAmount,
+      total: totalAmount,
+      amount: totalAmount
+    };
+    bookings.unshift(newBooking);
+    localStorage.setItem("de_mock_bookings", JSON.stringify(bookings));
+    return { booking: newBooking, data: newBooking, ...newBooking };
   }
   if (p.includes("/bookings/") && (method === "POST" || method === "PUT" || method === "PATCH" || method === "DELETE")) {
     const parts = p.split("/"); const id = parts.find(x => x.startsWith("VRS-")) || parts[parts.length - 1];
@@ -262,22 +290,12 @@ function mockApiRequest(path, options = {}) {
     const availableVehicles = vehicles.filter(v => v.available !== false).length;
     const completedBookings = bookings.filter(b => b.status === "Completed").length;
     const activeRentals = bookings.filter(b => b.status === "Confirmed").length;
-    const types = [...new Set(vehicles.map(v => v.type))];
+    const types = [...new Set(vehicles.map(v => v.type).filter(Boolean))];
     const categoryBreakdown = types.map(type => {
-      const fleetCount = vehicles.filter(v => v.type === type).length;
+      const fleet = vehicles.filter(v => v.type === type).length;
       const vIds = new Set(vehicles.filter(v => v.type === type).map(v => v.id));
-      const bookingCount = nonCancelled.filter(b => vIds.has(b.vehicleId)).length;
-      return {
-        type,
-        category: type,
-        label: type,
-        fleetCount,
-        fleet: fleetCount,
-        vehicles: fleetCount,
-        bookingCount,
-        bookings: bookingCount,
-        count: bookingCount
-      };
+      const bCount = nonCancelled.filter(b => vIds.has(b.vehicleId)).length;
+      return { type, category: type, label: type, fleet, fleetCount: fleet, vehicles: fleet, bookings: bCount, bookingCount: bCount, count: bCount };
     });
     return {
       totalVehicles: vehicles.length,
