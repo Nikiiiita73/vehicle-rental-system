@@ -239,12 +239,12 @@ function mockApiRequest(path, options = {}) {
   }
   if (p === "/api/auth/logout") return { ok: true };
   if (p === "/api/auth/me") { const s = DataStore.getSession(); return { user: s }; }
-  if (p === "/api/vehicles" && method === "GET") return { vehicles, data: vehicles };
+  if (p === "/api/vehicles" && method === "GET") return { vehicles, items: vehicles, data: vehicles, count: vehicles.length };
   if (p.startsWith("/api/vehicles/") && method === "GET") { const v = vehicles.find(x => x.id === p.split("/").pop()); return { vehicle: v, ...v }; }
   if (p === "/api/vehicles" && method === "POST") { const v = { id: "v-" + Date.now(), available: true, rating: 4.8, ...body }; vehicles.unshift(v); save(K_V, vehicles); return { vehicle: v, ...v }; }
   if (p.startsWith("/api/vehicles/") && (method === "PUT" || method === "PATCH")) { const id = p.split("/").pop(); const i = vehicles.findIndex(x => x.id === id); if (i >= 0) { vehicles[i] = { ...vehicles[i], ...body }; save(K_V, vehicles); } return { vehicle: vehicles[i] }; }
   if (p.startsWith("/api/vehicles/") && method === "DELETE") { const id = p.split("/").pop(); save(K_V, vehicles.filter(x => x.id !== id)); return { ok: true }; }
-  if (p === "/api/bookings" && method === "GET") return { bookings, data: bookings };
+  if (p === "/api/bookings" && method === "GET") return { bookings, items: bookings, data: bookings, count: bookings.length };
   if (p === "/api/bookings" && method === "POST") {
     const v = vehicles.find(x => x.id === body.vehicleId) || vehicles[0];
     const b = { id: "VRS-2027-" + Math.floor(1000 + Math.random()*9000), userId: (DataStore.getSession()||{}).userId || "u-alex", vehicleName: v ? v.name : "Vehicle", status: "Confirmed", ...body };
