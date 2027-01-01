@@ -262,22 +262,12 @@ function mockApiRequest(path, options = {}) {
     const availableVehicles = vehicles.filter(v => v.available !== false).length;
     const completedBookings = bookings.filter(b => b.status === "Completed").length;
     const activeRentals = bookings.filter(b => b.status === "Confirmed").length;
-    const types = [...new Set(vehicles.map(v => v.type))];
+    const types = [...new Set(vehicles.map(v => v.type).filter(Boolean))];
     const categoryBreakdown = types.map(type => {
-      const fleetCount = vehicles.filter(v => v.type === type).length;
+      const fleet = vehicles.filter(v => v.type === type).length;
       const vIds = new Set(vehicles.filter(v => v.type === type).map(v => v.id));
-      const bookingCount = nonCancelled.filter(b => vIds.has(b.vehicleId)).length;
-      return {
-        type,
-        category: type,
-        label: type,
-        fleetCount,
-        fleet: fleetCount,
-        vehicles: fleetCount,
-        bookingCount,
-        bookings: bookingCount,
-        count: bookingCount
-      };
+      const bCount = nonCancelled.filter(b => vIds.has(b.vehicleId)).length;
+      return { type, category: type, label: type, fleet, fleetCount: fleet, vehicles: fleet, bookings: bCount, bookingCount: bCount, count: bCount };
     });
     return {
       totalVehicles: vehicles.length,
