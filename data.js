@@ -247,8 +247,30 @@ function mockApiRequest(path, options = {}) {
   if (p === "/api/bookings" && method === "GET") return { bookings, items: bookings, data: bookings, count: bookings.length };
   if (p === "/api/bookings" && method === "POST") {
     const v = vehicles.find(x => x.id === body.vehicleId) || vehicles[0];
-    const b = { id: "VRS-2027-" + Math.floor(1000 + Math.random()*9000), userId: (DataStore.getSession()||{}).userId || "u-alex", vehicleName: v ? v.name : "Vehicle", status: "Confirmed", ...body };
-    bookings.unshift(b); save(K_B, bookings); return { booking: b, ...b };
+    const start = new Date(body.startDate || body.pickupDate || Date.now());
+    const end = new Date(body.endDate || body.returnDate || start);
+    const days = Math.max(1, Math.round((end - start) / 86400000));
+    const rate = Number(v?.pricePerDay || v?.rate || v?.dailyRate || 0);
+    const subtotal = rate * days;
+    const discount = body.coupon === "SAVE10" ? subtotal * 0.1 : 0;
+    const tax = (subtotal - discount) * 0.18;
+    const computedTotal = Math.round(subtotal - discount + tax);
+    const totalAmount = Number(body.totalAmount || body.total || body.amount || computedTotal);
+    const newBooking = {
+      id: "VRS-2027-" + Math.floor(1000 + Math.random() * 9000),
+      status: "Confirmed",
+      createdAt: new Date().toISOString(),
+      ...body,
+      vehicleName: body.vehicleName || v?.name,
+      totalAmount,
+      total: totalAmount,
+      amount: totalAmount,
+      subtotal,
+      tax
+    };
+    bookings.unshift(newBooking);
+    localStorage.setItem("vrs_bookings", JSON.stringify(bookings));
+    return { booking: newBooking, data: newBooking, ...newBooking };
   }
   if (p.includes("/bookings/") && (method === "POST" || method === "PUT" || method === "PATCH" || method === "DELETE")) {
     const parts = p.split("/"); const id = parts.find(x => x.startsWith("VRS-")) || parts[parts.length - 1];
